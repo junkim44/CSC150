@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>The Wilderness Gallery — National Parks in the Spirit of Van Gogh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --cream:      #f5f0e8;
+      --parchment:  #ede4d0;
+      --bark:       #4a3728;
+      --moss:       #5a6e3a;
+      --sage:       #8a9e6e;
+      --sky:        #6e8fa8;
+      --wheat:      #c4a96a;
+      --ink:        #2b2318;
+      --muted:      #7a6e5e;
+      --card-bg:    #faf7f1;
+      --shadow:     rgba(44, 35, 24, 0.15);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(ellipse at 20% 10%, rgba(90,110,58,0.08) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 80%, rgba(110,143,168,0.1) 0%, transparent 55%),
+        url("data:image/svg+xml,%3Csvg width='400' height='400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      font-family: 'Lora', Georgia, serif;
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      text-align: center;
+      padding: 64px 24px 40px;
+      position: relative;
+    }
+
+    .museum-eyebrow {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 0.85rem;
+      letter-spacing: 0.22em;
+      color: var(--moss);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.1s forwards;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-weight: 700;
+      color: var(--bark);
+      line-height: 1.15;
+      max-width: 700px;
+      margin: 0 auto 20px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.25s forwards;
+    }
+
+    .header-rule {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 0 auto 20px;
+      max-width: 400px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.4s forwards;
+    }
+    .header-rule span {
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(to right, transparent, var(--wheat), transparent);
+    }
+    .header-rule .leaf { font-size: 1.1rem; color: var(--moss); }
+
+    .header-sub {
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 540px;
+      margin: 0 auto;
+      line-height: 1.7;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.5s forwards;
+    }
+
+    /* ── NAV / UPLOAD AREA ── */
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      padding: 0 24px 48px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.65s forwards;
+    }
+
+    .btn {
+      font-family: 'Lora', serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 10px 24px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1.5px solid;
+    }
+    .btn-primary {
+      background: var(--moss);
+      color: var(--cream);
+      border-color: var(--moss);
+    }
+    .btn-primary:hover { background: var(--bark); border-color: var(--bark); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--bark);
+      border-color: var(--wheat);
+    }
+    .btn-ghost:hover { background: var(--parchment); }
+
+    /* ── UPLOAD MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(43,35,24,0.55);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--card-bg);
+      border: 1px solid var(--parchment);
+      border-radius: 4px;
+      padding: 40px;
+      max-width: 480px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(44,35,24,0.3);
+    }
+    .modal h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      color: var(--bark);
+      margin-bottom: 6px;
+    }
+    .modal p {
+      font-style: italic;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+    }
+
+    .drop-zone {
+      border: 2px dashed var(--sage);
+      border-radius: 4px;
+      padding: 32px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-style: italic;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 20px;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--moss);
+      background: rgba(90,110,58,0.05);
+      color: var(--moss);
+    }
+    .drop-zone input[type="file"] { display: none; }
+    .drop-zone .drop-icon { font-size: 2.2rem; display: block; margin-bottom: 10px; }
+
+    .form-row { margin-bottom: 14px; }
+    .form-row label {
+      display: block;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--bark);
+      margin-bottom: 5px;
+    }
+    .form-row input, .form-row textarea, .form-row select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--parchment);
+      border-radius: 2px;
+      background: var(--cream);
+      font-family: 'Lora', serif;
+      font-size: 0.9rem;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s;
+      resize: vertical;
+    }
+    .form-row input:focus, .form-row textarea:focus, .form-row select:focus {
+      border-color: var(--moss);
+    }
+
+    .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+    .modal-close {
+      margin-left: auto;
+      background: none; border: none;
+      font-size: 1.4rem; cursor: pointer;
+      color: var(--muted); float: right;
+      line-height: 1;
+    }
+
+    /* ── GALLERY ── */
+    .section-label {
+      text-align: center;
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 0.8rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 40px;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px 80px;
+    }
+
+    /* ── ART CARD ── */
+    .art-card {
+      background: var(--card-bg);
+      border: 1px solid var(--parchment);
+      border-radius: 2px;
+      box-shadow: 0 4px 20px var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translateY(24px);
+      animation: fadeUp 0.7s ease forwards;
+      transition: box-shadow 0.3s, transform 0.3s;
+    }
+    .art-card:hover {
+      box-shadow: 0 12px 40px rgba(44,35,24,0.22);
+      transform: translateY(-4px);
+    }
+
+    .art-card-frame {
+      position: relative;
+      overflow: hidden;
+      background: var(--bark);
+      aspect-ratio: 4/3;
+    }
+    .art-card-frame::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(255,255,255,0.12);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .art-card-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+    .art-card:hover .art-card-frame img { transform: scale(1.04); }
+
+    .placeholder-frame {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255,255,255,0.3);
+      font-style: italic;
+      font-size: 0.85rem;
+      gap: 8px;
+    }
+    .placeholder-frame .ph-icon { font-size: 2.5rem; opacity: 0.4; }
+
+    .art-card-body { padding: 22px 24px 24px; flex: 1; display: flex; flex-direction: column; }
+
+    .art-number {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 6px;
+    }
+
+    .art-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--bark);
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    .art-desc {
+      font-style: italic;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.65;
+      flex: 1;
+    }
+
+    .art-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--parchment);
+      font-size: 0.75rem;
+      color: var(--sage);
+      letter-spacing: 0.05em;
+    }
+    .art-meta .ai-tag {
+      background: rgba(90,110,58,0.1);
+      color: var(--moss);
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+    }
+
+    .remove-btn {
+      margin-left: auto;
+      background: none;
+      border: none;
+      color: var(--parchment);
+      cursor: pointer;
+      font-size: 0.8rem;
+      padding: 3px 8px;
+      border-radius: 2px;
+      transition: all 0.2s;
+      letter-spacing: 0.05em;
+    }
+    .remove-btn:hover { background: rgba(196,169,106,0.15); color: var(--wheat); }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 80px 24px;
+      color: var(--muted);
+    }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 16px; display: block; opacity: 0.4; }
+    .empty-state h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: var(--bark);
+      margin-bottom: 8px;
+    }
+    .empty-state p { font-style: italic; font-size: 0.9rem; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      border-top: 1px solid var(--parchment);
+      font-style: italic;
+      font-size: 0.82rem;
+      color: var(--sage);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* stagger gallery cards */
+    .art-card:nth-child(1) { animation-delay: 0.1s; }
+    .art-card:nth-child(2) { animation-delay: 0.2s; }
+    .art-card:nth-child(3) { animation-delay: 0.3s; }
+    .art-card:nth-child(4) { animation-delay: 0.4s; }
+    .art-card:nth-child(5) { animation-delay: 0.5s; }
+    .art-card:nth-child(6) { animation-delay: 0.6s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .gallery { grid-template-columns: 1fr; padding: 0 16px 60px; }
+      .modal { padding: 28px 20px; }
+    }
+
+    /* ── IMAGE PREVIEW IN MODAL ── */
+    #img-preview {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 2px;
+      margin-bottom: 16px;
+      display: none;
+      border: 1px solid var(--parchment);
+    }
+
+    /* ── ADMIN FOOTER BAR ── */
+    .admin-footer {
+      border-top: 1px solid var(--parchment);
+      background: var(--card-bg);
+      padding: 28px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .admin-footer-copy {
+      font-style: italic;
+      font-size: 0.82rem;
+      color: var(--sage);
+    }
+
+    /* Admin login trigger — subtle link */
+    .admin-trigger {
+      background: none;
+      border: none;
+      font-family: 'Lora', serif;
+      font-size: 0.75rem;
+      color: var(--parchment);
+      cursor: pointer;
+      letter-spacing: 0.08em;
+      transition: color 0.2s;
+      padding: 4px 0;
+    }
+    .admin-trigger:hover { color: var(--muted); }
+
+    /* Admin panel — slides up when logged in */
+    .admin-bar {
+      display: none;
+      background: var(--bark);
+      padding: 14px 32px;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      border-top: 2px solid var(--wheat);
+    }
+    .admin-bar.visible { display: flex; }
+
+    .admin-bar-label {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 0.8rem;
+      color: var(--wheat);
+      letter-spacing: 0.1em;
+      margin-right: auto;
+    }
+    .admin-bar-label span { opacity: 0.6; font-size: 0.72rem; display: block; }
+
+    .btn-danger {
+      background: transparent;
+      color: #d4896a;
+      border-color: #d4896a;
+      font-size: 0.78rem;
+      padding: 7px 18px;
+    }
+    .btn-danger:hover { background: rgba(212,137,106,0.12); }
+
+    .btn-sm {
+      font-size: 0.78rem;
+      padding: 7px 18px;
+    }
+
+    /* ── LOGIN MODAL ── */
+    #login-overlay .modal { max-width: 380px; }
+
+    .login-error {
+      color: #b85c3a;
+      font-size: 0.82rem;
+      font-style: italic;
+      margin-top: -10px;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .login-error.show { display: block; }
+
+    .lock-icon {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<header>
+  <p class="museum-eyebrow">A Generative AI Exhibition</p>
+  <h1>The Wilderness Gallery</h1>
+  <div class="header-rule">
+    <span></span>
+    <span class="leaf">🌿</span>
+    <span></span>
+  </div>
+  <p class="header-sub">
+    America's National Parks, reimagined through the swirling brushwork<br>
+    and luminous color of Vincent van Gogh.
+  </p>
+</header>
+
+<!-- ══════════════ ADMIN CONTROLS (hidden until logged in) ══════════════ -->
+<div class="controls" id="admin-controls" style="display:none;">
+  <button class="btn btn-primary" onclick="openModal()">＋ Add Artwork</button>
+  <button class="btn btn-ghost" onclick="clearAll()">Clear Gallery</button>
+</div>
+
+<!-- ══════════════ SECTION LABEL ══════════════ -->
+<p class="section-label">The Collection</p>
+
+<!-- ══════════════ GALLERY ══════════════ -->
+<div class="gallery" id="gallery">
+  <div class="empty-state" id="empty-state">
+    <span class="empty-icon">🖼️</span>
+    <h3>Your gallery awaits</h3>
+    <p>Click "Add Artwork" to place your first Van Gogh–style national park painting.</p>
+  </div>
+</div>
+
+<!-- ══════════════ UPLOAD MODAL ══════════════ -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()" title="Close">×</button>
+    <h2>Add an Artwork</h2>
+    <p>Upload your AI-generated image and fill in the details.</p>
+
+    <img id="img-preview" src="" alt="preview" />
+
+    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+      <input type="file" id="file-input" accept="image/*" onchange="handleFile(this)">
+      <span class="drop-icon">🖼️</span>
+      Click to choose an image, or drag &amp; drop here
+    </div>
+
+    <div class="form-row">
+      <label for="art-title-input">Title</label>
+      <input type="text" id="art-title-input" placeholder="e.g. Starry Yosemite Valley" />
+    </div>
+
+    <div class="form-row">
+      <label for="art-desc-input">Description</label>
+      <textarea id="art-desc-input" rows="3" placeholder="Describe the scene, the park, the mood…"></textarea>
+    </div>
+
+    <div class="form-row">
+      <label for="art-ai-input">AI Tool Used</label>
+      <select id="art-ai-input">
+        <option value="Midjourney">Midjourney</option>
+        <option value="DALL·E 3">DALL·E 3</option>
+        <option value="Adobe Firefly">Adobe Firefly</option>
+        <option value="Stable Diffusion">Stable Diffusion</option>
+        <option value="Canva AI">Canva AI</option>
+        <option value="Ideogram">Ideogram</option>
+        <option value="Leonardo AI">Leonardo AI</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="addArtwork()">Add to Gallery</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ ADMIN BAR (visible when logged in) ══════════════ -->
+<div class="admin-bar" id="admin-bar">
+  <div class="admin-bar-label">
+    🔑 Admin Mode
+    <span>You are curating as administrator</span>
+  </div>
+  <button class="btn btn-primary btn-sm" onclick="openModal()">＋ Add Artwork</button>
+  <button class="btn btn-ghost btn-sm" onclick="clearAll()">Clear Gallery</button>
+  <button class="btn btn-danger btn-sm" onclick="adminLogout()">Log Out</button>
+</div>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer class="admin-footer">
+  <span class="admin-footer-copy">
+    The Wilderness Gallery &nbsp;·&nbsp; National Parks in the Spirit of Van Gogh &nbsp;·&nbsp; Created with Generative AI
+  </span>
+  <button class="admin-trigger" id="admin-trigger-btn" onclick="openLoginModal()" title="Curator login">⚙</button>
+</footer>
+
+<!-- ══════════════ LOGIN MODAL ══════════════ -->
+<div class="modal-overlay" id="login-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeLoginModal()" title="Close">×</button>
+    <div class="lock-icon">🔒</div>
+    <h2>Curator Login</h2>
+    <p>This area is reserved for the gallery curator.</p>
+
+    <div class="login-error" id="login-error">Incorrect username or password.</div>
+
+    <div class="form-row">
+      <label for="login-user">Username</label>
+      <input type="text" id="login-user" placeholder="Username" autocomplete="username" />
+    </div>
+    <div class="form-row">
+      <label for="login-pass">Password</label>
+      <input type="password" id="login-pass" placeholder="Password" autocomplete="current-password"
+             onkeydown="if(event.key==='Enter') submitLogin()" />
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeLoginModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitLogin()">Enter Gallery</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SCRIPT ══════════════ -->
+<script>
+  // ── Credentials ──
+  const ADMIN_USER = 'admin';
+  const ADMIN_PASS = 'password';
+
+  // ── State ──
+  let artworks  = JSON.parse(localStorage.getItem('wilderness_artworks') || '[]');
+  let isAdmin   = sessionStorage.getItem('wg_admin') === 'true';
+  let currentImageDataURL = null;
+
+  // ── Admin UI toggle ──
+  function applyAdminUI() {
+    document.getElementById('admin-bar').classList.toggle('visible', isAdmin);
+    // hide the gear icon while admin is active (already has logout in bar)
+    document.getElementById('admin-trigger-btn').style.opacity = isAdmin ? '0' : '';
+    document.getElementById('admin-trigger-btn').style.pointerEvents = isAdmin ? 'none' : '';
+  }
+
+  // ── Render ──
+  function render() {
+    const gallery = document.getElementById('gallery');
+    const empty   = document.getElementById('empty-state');
+
+    Array.from(gallery.querySelectorAll('.art-card')).forEach(c => c.remove());
+
+    if (artworks.length === 0) {
+      empty.style.display = '';
+      return;
+    }
+    empty.style.display = 'none';
+
+    artworks.forEach((art, i) => {
+      const card = document.createElement('div');
+      card.className = 'art-card';
+      card.style.animationDelay = (i * 0.1) + 's';
+
+      const removeBtn = isAdmin
+        ? `<button class="remove-btn" onclick="removeArtwork(${i})">Remove</button>`
+        : '';
+
+      card.innerHTML = `
+        <div class="art-card-frame">
+          ${art.src
+            ? `<img src="${art.src}" alt="${escHtml(art.title)}" loading="lazy">`
+            : `<div class="placeholder-frame"><span class="ph-icon">🌲</span>No image</div>`}
+        </div>
+        <div class="art-card-body">
+          <div class="art-number">No. ${String(i + 1).padStart(2, '0')}</div>
+          <div class="art-title">${escHtml(art.title) || 'Untitled'}</div>
+          <div class="art-desc">${escHtml(art.desc) || ''}</div>
+          <div class="art-meta">
+            <span class="ai-tag">🤖 ${escHtml(art.ai)}</span>
+            ${removeBtn}
+          </div>
+        </div>`;
+
+      gallery.appendChild(card);
+    });
+
+    save();
+  }
+
+  function escHtml(str) {
+    return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function save() {
+    try { localStorage.setItem('wilderness_artworks', JSON.stringify(artworks)); } catch(e) {}
+  }
+
+  // ── Artwork Modal ──
+  function openModal() {
+    if (!isAdmin) return;
+    document.getElementById('modal-overlay').classList.add('open');
+    document.getElementById('art-title-input').focus();
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    resetModal();
+  }
+
+  function resetModal() {
+    document.getElementById('file-input').value = '';
+    document.getElementById('art-title-input').value = '';
+    document.getElementById('art-desc-input').value = '';
+    document.getElementById('art-ai-input').value = 'Midjourney';
+    document.getElementById('img-preview').style.display = 'none';
+    document.getElementById('drop-zone').style.display = '';
+    currentImageDataURL = null;
+  }
+
+  // ── File handling ──
+  function handleFile(input) {
+    const file = input.files[0];
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      alert('This image is over 25 MB. Please reduce it in MS Paint or another tool before uploading.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = e => {
+      currentImageDataURL = e.target.result;
+      const preview = document.getElementById('img-preview');
+      preview.src = currentImageDataURL;
+      preview.style.display = 'block';
+      document.getElementById('drop-zone').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Drag & drop
+  const dz = document.getElementById('drop-zone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      const fi = document.getElementById('file-input');
+      fi.files = dt.files;
+      handleFile(fi);
+    }
+  });
+
+  document.getElementById('modal-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // ── Add artwork ──
+  function addArtwork() {
+    if (!isAdmin) return;
+    const title = document.getElementById('art-title-input').value.trim();
+    const desc  = document.getElementById('art-desc-input').value.trim();
+    const ai    = document.getElementById('art-ai-input').value;
+    if (!title) { alert('Please give your artwork a title.'); return; }
+    artworks.push({ src: currentImageDataURL, title, desc, ai });
+    closeModal();
+    render();
+  }
+
+  // ── Remove artwork ──
+  function removeArtwork(index) {
+    if (!isAdmin) return;
+    if (!confirm('Remove this artwork from the gallery?')) return;
+    artworks.splice(index, 1);
+    render();
+  }
+
+  // ── Clear all ──
+  function clearAll() {
+    if (!isAdmin) return;
+    if (!confirm('Clear the entire gallery? This cannot be undone.')) return;
+    artworks = [];
+    render();
+  }
+
+  // ── LOGIN MODAL ──
+  function openLoginModal() {
+    if (isAdmin) return; // already in
+    document.getElementById('login-overlay').classList.add('open');
+    setTimeout(() => document.getElementById('login-user').focus(), 80);
+  }
+
+  function closeLoginModal() {
+    document.getElementById('login-overlay').classList.remove('open');
+    document.getElementById('login-user').value = '';
+    document.getElementById('login-pass').value = '';
+    document.getElementById('login-error').classList.remove('show');
+  }
+
+  function submitLogin() {
+    const user = document.getElementById('login-user').value.trim();
+    const pass = document.getElementById('login-pass').value;
+    if (user === ADMIN_USER && pass === ADMIN_PASS) {
+      isAdmin = true;
+      sessionStorage.setItem('wg_admin', 'true');
+      closeLoginModal();
+      applyAdminUI();
+      render();
+    } else {
+      document.getElementById('login-error').classList.add('show');
+      document.getElementById('login-pass').value = '';
+      document.getElementById('login-pass').focus();
+    }
+  }
+
+  document.getElementById('login-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeLoginModal();
+  });
+
+  // ── Admin logout ──
+  function adminLogout() {
+    isAdmin = false;
+    sessionStorage.removeItem('wg_admin');
+    applyAdminUI();
+    render();
+  }
+
+  // ── Init ──
+  applyAdminUI();
+  render();
+</script>
+
+</body>
+</html>
